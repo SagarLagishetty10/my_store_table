@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rejection Item To-Do List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#2563eb',
+            secondary: '#1e40af',
+            accent: '#f59e0b',
+            success: '#10b981',
+            warning: '#f59e0b',
+            danger: '#ef4444'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f9ff, #36a3eb);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .header-gradient {
+      background: linear-gradient(10deg, #eb5325, #1dd83f);
+    }
+    .task-row:hover {
+      background-color: #f8fafc;
+      transform: translateY(-2px);
+      transition: all 0.2s ease;
+    }
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pending {
+      background-color: #fef3c7;
+      color: #d97706;
+    }
+    .completed {
+      background-color: #d1fae5;
+      color: #059669;
+    }
+    .scrollable-table {
+      max-height: 50vh;
+      overflow-y: auto;
+    }
+    .input-field {
+      transition: all 0.3s ease;
+    }
+    .input-field:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="header-gradient text-white rounded-xl p-6 mb-8 shadow-lg">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-bold flex items-center gap-3">
+            <i class="fas fa-clipboard-list"></i>
+            Rejection Item To-Do List
+          </h1>
+          <p class="mt-2 opacity-90">Track rejected items and manage vendor resolutions</p>
+        </div>
+        <div class="bg-white/20 p-3 rounded-xl">
+          <i class="fas fa-box-open text-4xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
+      <div class="bg-white rounded-xl p-5 shadow-md flex items-center border-l-4 border-blue-500">
+        <div class="mr-4 bg-blue-100 p-3 rounded-full">
+          <i class="fas fa-file-invoice text-blue-600 text-xl"></i>
+        </div>
+        <div>
+          <p class="text-gray-500">Pending Tasks</p>
+          <p class="text-2xl font-bold" id="pending-count">0</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-md flex items-center border-l-4 border-green-500">
+        <div class="mr-4 bg-green-100 p-3 rounded-full">
+          <i class="fas fa-check-circle text-green-600 text-xl"></i>
+        </div>
+        <div>
+          <p class="text-gray-500">Completed</p>
+          <p class="text-2xl font-bold" id="completed-count">0</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-md flex items-center border-l-4 border-orange-500">
+        <div class="mr-4 bg-orange-100 p-3 rounded-full">
+          <i class="fas fa-clock text-orange-600 text-xl"></i>
+        </div>
+        <div>
+          <p class="text-gray-500">Overdue</p>
+          <p class="text-2xl font-bold" id="overdue-count">0</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-md flex items-center border-l-4 border-purple-500">
+        <div class="mr-4 bg-purple-100 p-3 rounded-full">
+          <i class="fas fa-truck text-purple-600 text-xl"></i>
+        </div>
+        <div>
+          <p class="text-gray-500">Vendors</p>
+          <p class="text-2xl font-bold" id="vendor-count">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-plus-circle text-primary"></i>
+        Add New Rejection Item
+      </h2>
+      
+      <form id="taskForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">PO Number</label>
+          <input id="poNumber" type="text" placeholder="Enter PO number" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary" required>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Store ID</label>
+          <input id="storeId" type="text" placeholder="Enter store ID" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary" required>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Reject ID</label>
+          <input id="rejectId" type="text" placeholder="Enter reject ID" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary" required>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Vendor Name</label>
+          <input id="vendorName" type="text" placeholder="Enter vendor name" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary" required>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Item Description</label>
+          <input id="itemDesc" type="text" placeholder="Enter item description" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary" required>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Rejected QTY</label>
+          <input id="qty" type="number" placeholder="Enter quantity" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary" required>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Upload Photo/Report Link</label>
+          <input id="uploadLink" type="url" placeholder="https://example.com/photo.jpg" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Rejection Remark</label>
+          <input id="remark" type="text" placeholder="Enter remark" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Lead Time (days)</label>
+          <input id="leadTime" type="number" placeholder="Enter lead time in days" class="w-full border p-3 rounded-lg input-field focus:outline-none focus:ring-2 focus:ring-primary">
+        </div>
+        
+        <div class="md:col-span-2 flex justify-end mt-4">
+          <button type="button" onclick="addTask()" class="bg-primary hover:bg-secondary text-white font-semibold py-3 px-8 rounded-lg flex items-center gap-2 transition-all duration-300 transform hover:scale-105">
+            <i class="fas fa-plus"></i>
+            Add To-Do
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold text-gray-800 flex items-center gap-2">
+          <i class="fas fa-tasks text-primary"></i>
+          Rejection Items Tracking
+        </h2>
+        <div class="flex gap-2">
+          <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg flex items-center gap-2">
+            <i class="fas fa-download"></i>
+            Export
+          </button>
+          <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg flex items-center gap-2">
+            <i class="fas fa-filter"></i>
+            Filter
+          </button>
+        </div>
+      </div>
+      
+      <div class="scrollable-table">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-gray-50 text-gray-700">
+            <tr>
+              <th class="p-3 font-semibold">Timestamp</th>
+              <th class="p-3 font-semibold">PO Number</th>
+              <th class="p-3 font-semibold">Store ID</th>
+              <th class="p-3 font-semibold">Vendor</th>
+              <th class="p-3 font-semibold">Item</th>
+              <th class="p-3 font-semibold">QTY</th>
+              <th class="p-3 font-semibold">Upload</th>
+              <th class="p-3 font-semibold">Lead Time</th>
+              <th class="p-3 font-semibold">Planned</th>
+              <th class="p-3 font-semibold">Actual</th>
+              <th class="p-3 font-semibold">Status</th>
+              <th class="p-3 font-semibold">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="taskTableBody" class="divide-y">
+            <!-- Tasks will be added here dynamically -->
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="mt-6 text-center text-gray-500" id="empty-state">
+        <i class="fas fa-inbox text-4xl mb-4 text-gray-300"></i>
+        <p class="text-lg">No rejection items added yet</p>
+        <p class="mt-1">Add your first item using the form above</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Define vendors for statistics
+    const vendors = new Set();
+    
+    function addTask() {
+      const table = document.getElementById("taskTableBody");
+      const emptyState = document.getElementById("empty-state");
+      
+      // Hide empty state if it's the first task
+      if (emptyState) emptyState.style.display = "none";
+      
+      // Get current date
+      const now = new Date();
+      const timestamp = now.toLocaleString();
+      
+      // Get form values
+      const poNumber = document.getElementById("poNumber").value;
+      const storeId = document.getElementById("storeId").value;
+      const rejectId = document.getElementById("rejectId").value;
+      const vendorName = document.getElementById("vendorName").value;
+      const itemDesc = document.getElementById("itemDesc").value;
+      const qty = document.getElementById("qty").value;
+      const uploadLink = document.getElementById("uploadLink").value;
+      const remark = document.getElementById("remark").value;
+      const leadTime = parseInt(document.getElementById("leadTime").value) || 0;
+      
+      // Calculate planned time (timestamp + leadTime days)
+      const plannedDate = new Date(now);
+      plannedDate.setDate(plannedDate.getDate() + leadTime);
+      const plannedTime = plannedDate.toLocaleDateString();
+      
+      // Add vendor to our set for statistics
+      vendors.add(vendorName);
+      document.getElementById("vendor-count").textContent = vendors.size;
+      
+      // Create new table row
+      const newRow = document.createElement("tr");
+      newRow.classList.add("task-row");
+      
+      // Format status badge
+      const statusBadge = '<span class="status-badge pending">Pending</span>';
+      
+      newRow.innerHTML = `
+        <td class="p-3 text-gray-600">${timestamp}</td>
+        <td class="p-3 font-medium">${poNumber}</td>
+        <td class="p-3">${storeId}</td>
+        <td class="p-3">
+          <div class="font-medium">${vendorName}</div>
+          <div class="text-xs text-gray-500">ID: ${rejectId}</div>
+        </td>
+        <td class="p-3">
+          <div class="font-medium">${itemDesc}</div>
+          <div class="text-xs text-gray-500">${remark || 'No remark'}</div>
+        </td>
+        <td class="p-3 font-semibold text-center">${qty}</td>
+        <td class="p-3">
+          ${uploadLink ? 
+            `<a href="${uploadLink}" target="_blank" class="text-primary hover:underline flex items-center gap-1">
+              <i class="fas fa-link text-xs"></i> View
+            </a>` : 
+            '<span class="text-gray-400">None</span>'}
+        </td>
+        <td class="p-3 text-center">${leadTime} days</td>
+        <td class="p-3 font-medium">${plannedTime}</td>
+        <td class="p-3 actual-time text-gray-500">-</td>
+        <td class="p-3">${statusBadge}</td>
+        <td class="p-3">
+          <button onclick="markDone(this)" class="bg-gray-100 hover:bg-green-500 hover:text-white text-gray-800 px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors">
+            <i class="fas fa-check-circle"></i>
+            <span>Complete</span>
+          </button>
+        </td>
+      `;
+      
+      table.appendChild(newRow);
+      
+      // Reset form
+      document.getElementById("taskForm").reset();
+      
+      // Update counters
+      updateCounters();
+    }
+    
+    function markDone(button) {
+      const row = button.closest("tr");
+      const actualCell = row.querySelector(".actual-time");
+      const statusCell = row.querySelector(".status-badge");
+      
+      // Set actual completion time
+      actualCell.textContent = new Date().toLocaleString();
+      actualCell.classList.add("text-green-600", "font-medium");
+      
+      // Update status
+      statusCell.className = "status-badge completed";
+      statusCell.textContent = "Completed";
+      
+      // Update button
+      button.innerHTML = '<i class="fas fa-check"></i> Done';
+      button.classList.add("bg-green-100", "text-green-800", "hover:bg-green-200");
+      button.classList.remove("hover:bg-green-500", "hover:text-white");
+      button.disabled = true;
+      
+      // Update counters
+      updateCounters();
+    }
+    
+    function updateCounters() {
+      const pendingTasks = document.querySelectorAll(".status-badge.pending").length;
+      const completedTasks = document.querySelectorAll(".status-badge.completed").length;
+      
+      document.getElementById("pending-count").textContent = pendingTasks;
+      document.getElementById("completed-count").textContent = completedTasks;
+      
+      // Simple overdue calculation (for demo)
+      const overdueCount = Math.max(0, pendingTasks - 2);
+      document.getElementById("overdue-count").textContent = overdueCount;
+    }
+    
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCounters();
+    });
+  </script>
+</body>
+</html>
+
